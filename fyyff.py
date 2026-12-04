@@ -1,5 +1,0 @@
-
-
-bcbbccb = "gigyrrrb"
-
-print(bcbbccb)
