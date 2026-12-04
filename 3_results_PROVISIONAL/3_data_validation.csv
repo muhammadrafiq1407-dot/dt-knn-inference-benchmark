@@ -1,0 +1,15 @@
+Source_Quality,Check,Value
+PROVISIONAL_ROUNDED_MEMBER2,input_file,3_benchmark_from_member2_PROVISIONAL.csv
+PROVISIONAL_ROUNDED_MEMBER2,sha256,42f45caf7e05f1658a23c264d98d97daf59ddd88291c26cfc0faea5fa472c009
+PROVISIONAL_ROUNDED_MEMBER2,source_quality,PROVISIONAL_ROUNDED_MEMBER2
+PROVISIONAL_ROUNDED_MEMBER2,n_pairs,30
+PROVISIONAL_ROUNDED_MEMBER2,repeats,3
+PROVISIONAL_ROUNDED_MEMBER2,folds,10
+PROVISIONAL_ROUNDED_MEMBER2,missing_cells,0
+PROVISIONAL_ROUNDED_MEMBER2,duplicate_pairs,0
+PROVISIONAL_ROUNDED_MEMBER2,deleted_rows,0
+PROVISIONAL_ROUNDED_MEMBER2,pairing,Run_ID + Repeat + Fold
+PROVISIONAL_ROUNDED_MEMBER2,source_note,"Latensi 4 desimal, akurasi 2 desimal dari tabel laporan anggota 1 via anggota 2; bukan CSV asli."
+PROVISIONAL_ROUNDED_MEMBER2,alpha,0.05
+PROVISIONAL_ROUNDED_MEMBER2,difference_direction,KNN - DT; ms and percentage points
+PROVISIONAL_ROUNDED_MEMBER2,independence,not established; all inferential outputs nominal or sensitivity
