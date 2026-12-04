@@ -1,0 +1,5 @@
+
+
+bcbbccb = "gigyrrrb"
+
+print(bcbbccb)
