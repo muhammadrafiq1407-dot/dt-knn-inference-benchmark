@@ -1,0 +1,19 @@
+{
+  "dataset_path": "Healthcare_Dataset_Sample_3000.csv",
+  "csv_sep": ";",
+  "csv_decimal": ",",
+  "csv_encoding": "utf-8-sig",
+  "target_column": "Test_Results_Target",
+  "output_csv": "raw_benchmark_results.csv",
+  "specs_output_md": "hardware_software_specs.md",
+  "cv_n_splits": 10,
+  "cv_n_repeats": 3,
+  "random_state": 42,
+  "inference_repeats_per_fold": 20,
+  "dt_params": {
+    "random_state": 42
+  },
+  "knn_params": {
+    "n_neighbors": 5
+  }
+}
