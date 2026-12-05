@@ -15,5 +15,5 @@ out = pd.DataFrame({
     'KNN_Accuracy_pct': df['KNN_Akurasi_Persen'],
 })
 
-out.to_csv('breast_cancer_benchmark.csv', index=False, encoding='utf-8')
+out.to_csv('hasil_data_mentah.csv', index=False, encoding='utf-8')
 print('Berhasil dikonversi:', len(out), 'baris')
