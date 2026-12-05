@@ -58,7 +58,7 @@ def run(input_path, output_dir, repeats=3, folds=10):
 
 def locate_input():
     for root in (Path.cwd(),Path(__file__).resolve().parent,Path(__file__).resolve().parent.parent):
-        for relative in ('raw_benchmark_results.csv','2_raw_benchmark_results.csv','data/raw/raw_benchmark_results.csv'):
+        for relative in ('Data_mentah/hasil_data_mentah.csv','2_raw_benchmark_results.csv','data/raw/raw_benchmark_results.csv'):
             candidate=root/relative
             if candidate.is_file():
                 return candidate
