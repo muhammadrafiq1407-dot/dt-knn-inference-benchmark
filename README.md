@@ -27,7 +27,12 @@ Dokumentasi pusat Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Statistik** �
 </p>
 
 > [!IMPORTANT]
-> **Catatan Audit Sumber Data & Status `PROVISIONAL`:** Repository ini memuat file benchmark mentah asli terbaru [`Anggota 1/raw_benchmark_results.csv`](Anggota%201/raw_benchmark_results.csv) (eksekusi `2026-12-04 14:17:42`). Namun, folder keluaran yang saat ini tersimpan di [`Anggota 2/2_results_PROVISIONAL/`](Anggota%202/2_results_PROVISIONAL) dan [`Anggota 3/3_results_PROVISIONAL/`](Anggota%203/3_results_PROVISIONAL) masih berasal dari salinan tabel laporan yang dibulatkan pada eksekusi sebelumnya (`2026-12-04 11:47:25`). Pada dokumentasi ini, **hasil analisis dari CSV benchmark asli diprioritaskan sebagai acuan utama**, sementara hasil dari folder `PROVISIONAL` tetap dilaporkan secara transparan sebagai pembanding tanpa menghapus label `PROVISIONAL`.
+> **Catatan Audit Sumber Data & Status `PROVISIONAL`:** Repository ini memuat **tiga sumber data benchmark 30 pasangan** yang perlu dibedakan secara jelas:
+> 1. **Acuan Utama (Eksperimen Healthcare):** [`Anggota 1/raw_benchmark_results.csv`](Anggota%201/raw_benchmark_results.csv) (eksekusi `2026-12-04 14:17:42`) dari *benchmark* langsung pada `Healthcare_Dataset_Sample_3000.csv`.
+> 2. **Keluaran Sementara (`PROVISIONAL`):** [`Anggota 2/2_results_PROVISIONAL/`](Anggota%202/2_results_PROVISIONAL) dan [`Anggota 3/3_results_PROVISIONAL/`](Anggota%203/3_results_PROVISIONAL), yang berasal dari salinan tabel laporan yang dibulatkan pada eksekusi awal (`2026-12-04 11:47:25`).
+> 3. **Dataset Mentah Referensi Topik 09 (Pembaruan Terbaru):** [`Data_mentah/Topik09_ML.csv`](Data_mentah/Topik09_ML.csv) beserta hasil konversinya [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) (dibuat melalui [`Data_mentah/convert_csv.py`](Data_mentah/convert_csv.py)).
+>
+> Pada dokumentasi ini, **hasil analisis dari CSV benchmark asli Anggota 1 tetap diprioritaskan sebagai acuan utama**, sementara hasil dari folder `PROVISIONAL` maupun dataset referensi [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) dilaporkan secara transparan sebagai pembanding.
 
 ---
 
@@ -162,6 +167,14 @@ Penelitian ini melibatkan **dua tingkat dataset yang berbeda peran** dan tidak b
 > [!WARNING]
 > **Perbedaan Antar-File Sumber Benchmark:** Nilai akurasi (`DT_Accuracy_pct` dan `KNN_Accuracy_pct`) pada `Anggota 1/raw_benchmark_results.csv` dan `2_benchmark_from_report_ROUNDED.csv` identik (kecuali pembulatan 2 desimal pada file *provisional*) karena `random_state=42` bersifat deterministik. Namun, **nilai waktu inferensi (`DT_Inference_ms` dan `KNN_Inference_ms`) berbeda** karena `2_benchmark_from_report_ROUNDED.csv` disalin dari tabel laporan Word pada eksekusi awal (`2026-12-04 11:47:25`), sedangkan `Anggota 1/raw_benchmark_results.csv` yang aktif di repository merupakan hasil eksekusi ulang pada `2026-12-04 14:17:42`.
 
+### C. Dataset Mentah Referensi Topik 09 (`Data_mentah/`)
+
+Sebagai pembaruan terbaru pada repository, ditambahkan direktori [`Data_mentah/`](Data_mentah) yang menyimpan dataset benchmark mentah Topik 09 beserta skrip konversinya ke skema 7 kolom standar proyek:
+
+- **File Sumber Mentah:** [`Data_mentah/Topik09_ML.csv`](Data_mentah/Topik09_ML.csv) — `30` baris (`Fold` `1`–`30`) × `5` kolom (`Fold`, `KNN_Inferensi_ms`, `DecisionTree_Inferensi_ms`, `KNN_Akurasi_Persen`, `DecisionTree_Akurasi_Persen`), menggunakan pemisah titik koma (`;`), pemisah desimal koma (`,`), dan *encoding* `utf-8-sig`. Rentang akurasinya tinggi (`87,09%`–`97,50%`) dengan latensi DT `0,155`–`0,326 ms` dan KNN `2,657`–`3,713 ms`.
+- **Skrip Konversi:** [`Data_mentah/convert_csv.py`](Data_mentah/convert_csv.py) — membaca `Topik09_ML.csv` menggunakan `pandas`, memetakan `Fold 1..30` menjadi pasangan terstruktur `Run_ID` (`1..30`), `Repeat` (`1..3` dengan rumus `((fold_num - 1) // 10) + 1`), dan `Fold` (`1..10` dengan rumus `((fold_num - 1) % 10) + 1`), lalu menstandarkan nama kolom serta format pemisah koma (`,`) dan desimal titik (`.`).
+- **File Siap Analisis:** [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) — `30` baris × `7` kolom standar (`Run_ID,Repeat,Fold,DT_Inference_ms,KNN_Inference_ms,DT_Accuracy_pct,KNN_Accuracy_pct`) sehingga dapat langsung dijadikan argumen `--input` pada pipeline [`Anggota 2/2_main.py`](Anggota%202/2_main.py) dan [`Anggota 3/3_main.py`](Anggota%203/3_main.py).
+
 ---
 
 ## 6. Alur Kerja Penelitian (Research Workflow)
@@ -247,13 +260,18 @@ Pada setiap putaran `Run_ID` ($i = 1, \dots, 30$), baik Decision Tree maupun KNN
 
 ## 8. Struktur Repository (Repository Structure)
 
-Berikut adalah struktur direktori aktual repository GitHub saat ini (folder lokal `venv/` dan `__pycache__/` diabaikan oleh [`.gitignore`](.gitignore) sehingga tidak termasuk dalam *source tree*):
+Berikut adalah struktur direktori proyek inti saat ini (berkas *bytecode* `__pycache__/*.pyc` telah dihapus dari pelacakan Git dan dikecualikan melalui [`.gitignore`](.gitignore), sedangkan direktori lingkungan virtual `venv/` tidak ditampilkan dalam *source tree* inti di bawah ini):
 
 ```text
 UAS Statistik Kelompok 4/
 ├── .gitignore                                         # Aturan pengecualian venv/, __pycache__/, cache IDE, & log
 ├── README.md                                          # Dokumentasi utama terintegrasi (file ini)
 ├── requirements.txt                                   # Daftar pustaka Python: pandas, numpy, scikit-learn, psutil, scipy
+│
+├── Data_mentah/                                       # Dataset mentah referensi Topik 09 & skrip konversi standar
+│   ├── Topik09_ML.csv                                 # Data mentah Topik 09 (30 baris, 5 kolom, pemisah ';', desimal ',')
+│   ├── convert_csv.py                                 # Skrip konversi Topik09_ML.csv ke format 7 kolom standar proyek
+│   └── hasil_data_mentah.csv                          # Output konversi (30 pasangan, 7 kolom standar, siap masuk Anggota 2 & 3)
 │
 ├── Anggota 1/                                         # Modul System & Benchmarking Engineer
 │   ├── Healthcare_Dataset_Sample_3000.csv             # Dataset Healthcare (3.000 baris, 32 kolom, pemisah ';', desimal ',')
@@ -424,6 +442,27 @@ Seluruh tahapan proyek dijalankan secara berurutan dari **Anggota 1 → Anggota 
   ```
 - **Output yang dihasilkan di `Anggota 3/3_results/`:** 10 file CSV (`3_paired_input.csv`, `3_data_validation.csv`, `3_assumption_tests.csv`, `3_difference_outliers.csv`, `3_qqplot_data.csv`, `3_paired_t_test.csv`, `3_effect_size_ci.csv`, `3_sensitivity_tests.csv`, `3_repeat_consistency.csv`, `3_interpretation.csv`).
 
+### Tahap Opsional — Konversi & Analisis Dataset Mentah Topik 09 (`Data_mentah/`)
+
+Apabila ingin mereproduksi konversi data mentah Topik 09 ([`Data_mentah/Topik09_ML.csv`](Data_mentah/Topik09_ML.csv)) dan menganalisisnya menggunakan pipeline Anggota 2 dan Anggota 3:
+
+1. **Konversi `Topik09_ML.csv` ke format 7 kolom standar:**
+   ```powershell
+   cd "Data_mentah"
+   python convert_csv.py
+   cd ..
+   ```
+   Output: [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) (`30` baris).
+
+2. **Jalankan pipeline Anggota 2 & Anggota 3 terhadap `hasil_data_mentah.csv`:**
+   ```powershell
+   cd "Anggota 2"
+   python 2_main.py --input "../Data_mentah/hasil_data_mentah.csv" --output "2_results_data_mentah"
+   cd "../Anggota 3"
+   python 3_main.py --input "../Anggota 2/2_results_data_mentah/2_cleaned_benchmark_results.csv" --output "3_results_data_mentah" --alpha 0.05 --source-quality original
+   cd ..
+   ```
+
 ---
 
 ## 12. Metode dan Rumus Statistik (Statistical Methods and Formulas)
@@ -543,10 +582,33 @@ Sesuai prinsip transparansi audit, berikut adalah ringkasan nilai aktual yang te
 
 </details>
 
-### C. Makna Hasil Deskriptif dalam Konteks Penelitian
+### C. Pembanding Tambahan — Dataset Mentah Topik 09 (`Data_mentah/hasil_data_mentah.csv`)
 
-1. **Kecepatan Inferensi:** Decision Tree beroperasi pada skala sub-milidetik hingga ~1 ms dengan rentang sangat sempit (`0,69–1,76 ms`), sedangkan KNN selalu berada di kisaran `8,28–12,85 ms`. Secara praktis, Decision Tree jauh lebih cepat dan lebih mudah diprediksi batas waktunya (*SD* `0,22 ms` vs `1,38 ms`), meskipun `CV` relatif DT (`22,38%`) terlihat lebih besar karena pembaginya (`Mean = 1,00 ms`) sangat kecil.
-2. **Akurasi Klasifikasi:** Rata-rata akurasi kedua model hanya berkisar pada `32,56%–33,52%` untuk klasifikasi 3 kelas seimbang (mendekati *baseline* acak `33,33%`), dengan simpangan baku KNN (`2,55 pp`) lebih rapat dibanding Decision Tree (`3,60 pp`).
+Hasil berikut diperoleh dengan menjalankan [`Anggota 2/2_main.py`](Anggota%202/2_main.py) terhadap dataset hasil konversi [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) ($N = 30$ pasangan):
+
+<details>
+<summary><strong>Tabel Pembanding Hasil Statistik Deskriptif Data Mentah Topik 09 (Klik untuk membuka)</strong></summary>
+
+| Metrik (`Data_mentah`) | Mean | Median | Sample SD | Min | Max | IQR | Outliers | CV (%) | Skewness | Excess Kurtosis |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: |
+| **DT_Inference_ms** | 0,2373 | 0,2365 | 0,0440 | 0,1550 | 0,3260 | 0,0568 | 0 | 18,56% | 0,0010 | -0,5999 |
+| **KNN_Inference_ms** | 3,3354 | 3,3715 | 0,2469 | 2,6570 | 3,7130 | 0,2285 | 2 (`LOW`)* | 7,40% | -0,8759 | 1,1940 |
+| **DT_Accuracy_pct** | 93,2077 | 92,7100 | 2,7618 | 87,0900 | 97,5000 | 3,8950 | 0 | 2,96% | -0,1105 | -0,7254 |
+| **KNN_Accuracy_pct** | 93,1870 | 93,5350 | 1,7302 | 88,9400 | 95,8400 | 2,0300 | 1 (`LOW`)* | 1,86% | -0,7867 | 0,0694 |
+| **Inference_Diff (`KNN - DT`, ms)** | 3,0982 | 3,1030 | 0,2425 | 2,4100 | 3,5130 | 0,2400 | 2 (`LOW`)* | — | -0,7630 | 1,4478 |
+| **Accuracy_Diff (`KNN - DT`, pp)** | -0,0207 | -0,4200 | 2,0820 | -3,2300 | 3,0100 | 3,7975 | 0 | — | 0,0597 | -1,5577 |
+
+*\*Catatan Outlier:* Terdapat 5 penandaan `LOW` lintas metrik (seluruhnya berstatus **`RETAIN`**): `KNN_Inference_ms` pada `Run_ID = 2` (`2,800 ms`) & `Run_ID = 20` (`2,657 ms`), `KNN_Accuracy_pct` pada `Run_ID = 29` (`88,94%`), serta `Inference_Diff` pada `Run_ID = 2` (`2,602 ms`) & `Run_ID = 20` (`2,410 ms`).
+
+- **Perbandingan Head-to-Head:** Decision Tree lebih cepat pada **30/30 pasangan (100%)** dengan `KNN/DT Mean Ratio = 14,0577×` dan **pengurangan latensi DT sebesar 92,89%** (`0,2373 ms` vs `3,3354 ms`). Pada akurasi, DT unggul pada **16 pasangan** dan KNN unggul pada **14 pasangan** (`0` seri), dengan selisih rata-rata mendekati nol (`-0,0207 pp`).
+- **Konsistensi Antar-Repeat:** Repeat 1 (`DT 0,2371 ms` vs `KNN 3,3064 ms`; akurasi `93,91%` vs `93,16%`), Repeat 2 (`DT 0,2541 ms` vs `KNN 3,2257 ms`; akurasi `93,84%` vs `93,81%`), Repeat 3 (`DT 0,2206 ms` vs `KNN 3,4742 ms`; akurasi `91,87%` vs `92,60%`).
+
+</details>
+
+### D. Makna Hasil Deskriptif dalam Konteks Penelitian
+
+1. **Kecepatan Inferensi:** Decision Tree beroperasi pada skala sub-milidetik hingga ~1 ms dengan rentang sangat sempit (`0,69–1,76 ms` pada eksperimen Healthcare dan `0,16–0,33 ms` pada `Data_mentah`), sedangkan KNN selalu berada jauh lebih lambat (`8,28–12,85 ms` pada Healthcare; `2,66–3,71 ms` pada `Data_mentah`). Secara praktis, Decision Tree jauh lebih cepat (`10,81×`–`14,06×`) dan lebih mudah diprediksi batas waktunya (*SD* `0,22 ms` vs `1,38 ms`), meskipun `CV` relatif DT (`22,38%`) terlihat lebih besar karena pembaginya (`Mean = 1,00 ms`) sangat kecil.
+2. **Akurasi Klasifikasi:** Pada dataset Healthcare 3 kelas seimbang, rata-rata akurasi kedua model berkisar `32,56%–33,52%` (mendekati *baseline* acak `33,33%`), sementara pada dataset referensi `Data_mentah/Topik09_ML.csv` kedua model sama-sama mencapai akurasi tinggi (`~93,2%`). Pada kedua sumber data tersebut, selisih akurasi rata-rata antar-model sangat kecil dan simpangan baku akurasi KNN lebih rapat dibanding Decision Tree.
 
 ---
 
@@ -599,11 +661,38 @@ Nilai aktual dari file CSV yang saat ini tersimpan di [`Anggota 3/3_results_PROV
 | **Wilcoxon Signed-Rank** | $W = 0{,}0$, $p = 1{,}8254 \times 10^{-6}$ | $W = 174{,}0$, $p = 0{,}232649$ |
 | **Corrected Resampled $t$** | $t = 17{,}001961$, $p = 1{,}2724 \times 10^{-16}$, CI `[8,5573 ; 10,8976]` | $t = -0{,}620952$, $p = 0{,}539481$, CI `[-4,1549 ; 2,2195]` |
 
-*Catatan:* Kedua sumber data (`raw_benchmark_results.csv` maupun `PROVISIONAL`) menghasilkan **keputusan statistik yang konsisten sepenuhnya** pada seluruh uji utama, koreksi Holm, dan analisis sensitivitas.
+*Catatan:* Kedua sumber data Healthcare (`raw_benchmark_results.csv` maupun `PROVISIONAL`) menghasilkan **keputusan statistik yang konsisten sepenuhnya** pada seluruh uji utama, koreksi Holm, dan analisis sensitivitas.
 
 </details>
 
-### C. Interpretasi Statistik dan Teknis
+### C. Pembanding Tambahan — Dataset Mentah Topik 09 (`Data_mentah/hasil_data_mentah.csv` via `3_main.py`)
+
+Hasil pengujian inferensial apabila [`Anggota 3/3_main.py`](Anggota%203/3_main.py) dijalankan terhadap keluaran bersih dari [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv):
+
+<details>
+<summary><strong>Tabel Pembanding Hasil Inferensial Data Mentah Topik 09 (Klik untuk membuka)</strong></summary>
+
+| Parameter (`Data_mentah`) | Waktu Inferensi (`KNN - DT`, ms) | Akurasi Klasifikasi (`KNN - DT`, pp) |
+| :--- | :---: | :---: |
+| **Jumlah Pasangan / $df$** | `30` / `29` | `30` / `29` |
+| **Mean Difference ($\bar{d}$)** | `3,098167` ms | `-0,020667` pp |
+| **SD Selisih / $SE_{\bar{d}}$** | `0,242486` ms / `0,044272` ms | `2,081990` pp / `0,380118` pp |
+| **Shapiro-Wilk $W$ ($p$)** | `0,949527` ($p = 0{,}164195$, *tidak menolak normalitas*) | `0,904809` ($p = 0{,}011033$, ***tolak normalitas***) |
+| **Outlier Selisih (Pagar Tukey)** | `2` (`LOW`, `RETAIN`) | `0` |
+| **Levene (Eksploratori)** | $F = 21{,}022345$ ($p = 2{,}4685 \times 10^{-5}$) | $F = 7{,}187482$ ($p = 0{,}009543$) |
+| **$t$-hitung / $t$-kritis** | **`69,980900`** / `±2,045230` | **`-0,054369`** / `±2,045230` |
+| **P-value / Holm P-value** | **`6,7824 × 10⁻³⁴`** / **`1,3565 × 10⁻³³`** | **`0,957014`** / **`0,957014`** |
+| **CI 95% Nominal** | `[3,007621 ; 3,188712]` ms | `[-0,798095 ; 0,756761]` pp |
+| **Cohen's $d_z$** | `12,776706` *(Large)* | `-0,009926` *(Negligible)* |
+| **Keputusan $H_0$ (Uji Utama & Holm)** | **Tolak $H_0$ (nominal)** | **Gagal Tolak $H_0$ (nominal)** |
+| **Wilcoxon Signed-Rank** | $W = 0{,}0$, $p = 1{,}8254 \times 10^{-6}$ (**Tolak $H_0$ nominal**) | $W = 230{,}0$, $p = 0{,}967185$ (**Gagal Tolak $H_0$ nominal**) |
+| **Corrected Resampled $t$** | $t = 33{,}617737$, $SE_{\text{eff}} = 0{,}092159$, $p = 8{,}8486 \times 10^{-25}$, CI `[2,9097 ; 3,2867]` (**Tolak $H_0$ nominal**) | $t = -0{,}026118$, $SE_{\text{eff}} = 0{,}791278$, $p = 0{,}979342$, CI `[-1,6390 ; 1,5977]` (**Gagal Tolak $H_0$ nominal**) |
+
+*Catatan Metodologis:* Pada `Data_mentah/hasil_data_mentah.csv`, uji Shapiro-Wilk menolak normalitas untuk selisih akurasi ($p = 0{,}0110 < 0{,}05$), sehingga **uji non-parametrik Wilcoxon Signed-Rank** ($p = 0{,}9672$) berperan penting mengonfirmasi hasil *paired t-test*. Seluruh keputusan tetap konsisten dengan eksperimen utama: **perbedaan latensi sangat signifikan** dan **perbedaan akurasi tidak signifikan**.
+
+</details>
+
+### D. Interpretasi Statistik dan Teknis
 
 1. **Konsistensi Antar-Repeat (Selisih `KNN - DT`):**
    - Pada metrik **Inferensi** (`raw_benchmark_results.csv`), selisih selalu positif pada **10/10 *fold*** di setiap *repeat*: Repeat 1 (`10,5543 ± 1,4097 ms`), Repeat 2 (`9,5601 ± 0,9909 ms`), dan Repeat 3 (`9,3592 ± 1,4922 ms`).
@@ -654,10 +743,10 @@ Seluruh pengujian di bawah ini **telah dijalankan langsung** menggunakan `venv\S
 
 | Komponen Uji | File Pengujian | Jumlah Kasus Uji | Hasil Eksekusi Terobservasi | Cakupan Validasi |
 | :--- | :--- | :---: | :--- | :--- |
-| **Unit Test Anggota 2** | [`Anggota 2/2_test_analysis.py`](Anggota%202/2_test_analysis.py) | `8` | **`OK` (8/8 lulus dalam 0,206 detik)** | Menggunakan *fixture* sintetis temporer: kelengkapan *pipeline* (11 CSV), kesesuaian `Mean` & `Sample_SD` dengan NumPy, penolakan format tanggal, penolakan pasangan tidak lengkap, penghapusan duplikat identik, penolakan duplikat konflik, retensi *outlier*, arah selisih berpasangan, dan batas akurasi `0–100%`. |
-| **Unit Test Anggota 3** | [`Anggota 3/3_test_analysis.py`](Anggota%203/3_test_analysis.py) | `13` | **`OK` (13/13 lulus dalam 0,144 detik)** | Menggunakan *fixture* sintetis temporer: kesesuaian rumus manual $t$ & $p$ dengan `scipy.stats.ttest_1samp`, konsistensi CI & Cohen's $d_z$, koreksi Holm, penanganan SD nol (`Undefined`), arah selisih, penolakan tanggal/pasangan hilang/duplikat/akurasi invalid, retensi *outlier*, `Effective_SE` Corrected Resampled $t$, deteksi status `PROVISIONAL`, dan *end-to-end pipeline* (10 CSV, `Verification == PASS`). |
-| **Verifikasi Internal SciPy (`3_paired_t_test.py`)** | [`Anggota 3/3_paired_t_test.py`](Anggota%203/3_paired_t_test.py) | `2` metrik | **`PASS`** | Memastikan `t_Statistic` dan `p_Value` hasil rumus manual cocok dengan `scipy.stats.ttest_rel(KNN, DT)` pada toleransi `rtol=1e-10` (baik pada data `raw_benchmark_results.csv` maupun `PROVISIONAL`). |
-| **Validasi Integritas Data** | `preprocessing.py`, `2_data_cleaning.py`, `3_data_validation.py` | — | **`PASS`** | Memverifikasi `3.000` baris Healthcare (`0` missing, `32` kolom numerik), kelengkapan `30` pasangan `Run_ID`/`Repeat`/`Fold`, pelacakan hash SHA-256 file masukan, dan deteksi otomatis kualitas sumber (`PROVISIONAL` vs `original`). |
+| **Unit Test Anggota 2** | [`Anggota 2/2_test_analysis.py`](Anggota%202/2_test_analysis.py) | `8` | **`OK` (8/8 lulus dalam 0,205 detik)** | Menggunakan *fixture* sintetis temporer: kelengkapan *pipeline* (11 CSV), kesesuaian `Mean` & `Sample_SD` dengan NumPy, penolakan format tanggal, penolakan pasangan tidak lengkap, penghapusan duplikat identik, penolakan duplikat konflik, retensi *outlier*, arah selisih berpasangan, dan batas akurasi `0–100%`. |
+| **Unit Test Anggota 3** | [`Anggota 3/3_test_analysis.py`](Anggota%203/3_test_analysis.py) | `13` | **`OK` (13/13 lulus dalam 0,195 detik)** | Menggunakan *fixture* sintetis temporer: kesesuaian rumus manual $t$ & $p$ dengan `scipy.stats.ttest_1samp`, konsistensi CI & Cohen's $d_z$, koreksi Holm, penanganan SD nol (`Undefined`), arah selisih, penolakan tanggal/pasangan hilang/duplikat/akurasi invalid, retensi *outlier*, `Effective_SE` Corrected Resampled $t$, deteksi status `PROVISIONAL`, dan *end-to-end pipeline* (10 CSV, `Verification == PASS`). |
+| **Verifikasi Internal SciPy (`3_paired_t_test.py`)** | [`Anggota 3/3_paired_t_test.py`](Anggota%203/3_paired_t_test.py) | `2` metrik | **`PASS`** | Memastikan `t_Statistic` dan `p_Value` hasil rumus manual cocok dengan `scipy.stats.ttest_rel(KNN, DT)` pada toleransi `rtol=1e-10` (terverifikasi pada `raw_benchmark_results.csv`, `PROVISIONAL`, dan `Data_mentah/hasil_data_mentah.csv`). |
+| **Validasi Integritas & Konversi Data** | `preprocessing.py`, `Data_mentah/convert_csv.py`, `2_data_cleaning.py`, `3_data_validation.py` | — | **`PASS`** | Memverifikasi `3.000` baris Healthcare (`0` missing, `32` kolom numerik), konversi `Topik09_ML.csv` ke `hasil_data_mentah.csv` (`30` pasangan valid), kelengkapan `30` pasangan `Run_ID`/`Repeat`/`Fold`, pelacakan hash SHA-256 file masukan, dan deteksi otomatis kualitas sumber (`PROVISIONAL` vs `original`). |
 | **Validasi Silang Excel** | — | — | **Belum dapat diverifikasi** | Workbook `.xlsx` belum tersedia di repository saat dokumentasi ini disusun. |
 
 ---
@@ -688,8 +777,8 @@ Seluruh pengujian di bawah ini **telah dijalankan langsung** menggunakan `venv\S
 2. **Daya Prediktif Dasar pada Konfigurasi Sederhana:** Baik `DecisionTreeClassifier(random_state=42)` (tanpa *pruning* atau *hyperparameter tuning*) maupun `KNeighborsClassifier(n_neighbors=5)` menghasilkan akurasi ~32,6%–33,5% pada 3 kelas seimbang; hasil perbandingan kecepatan dan akurasi dapat berubah bila kedalaman pohon dibatasi (`max_depth`) atau nilai $k$/metrik jarak KNN diubah.
 3. **Ketergantungan Antar-Fold pada *Repeated Cross-Validation*:** Pembagian `RepeatedStratifiedKFold(3×10)` menggunakan kembali `3.000` baris data yang sama sehingga himpunan latih dan uji antar-*fold* dan antar-*repeat* saling tumpang tindih. Akibatnya, asumsi independensi observasi klasik tidak terpenuhi secara ketat dan seluruh hasil *paired t-test* serta CI 95% harus diperlakukan sebagai **nominal** (meski telah diperiksa dengan analisis sensitivitas *Corrected Resampled t-test*).
 4. **Sensitivitas Lingkungan Eksekusi Perangkat Tunggal:** Pengukuran latensi milidetik dijalankan pada satu perangkat laptop (Windows 11, Intel Core i7-13620H) sehingga tetap rentan terhadap *OS scheduling jitter* (tercermin pada 1 *outlier* `1,76 ms` di `Run_ID = 26`).
-5. **Status Folder Keluaran `PROVISIONAL` vs. CSV Asli:** Repository saat ini sudah memiliki [`Anggota 1/raw_benchmark_results.csv`](Anggota%201/raw_benchmark_results.csv) dari eksekusi `14:17:42`, namun folder keluaran yang tersimpan di repository (`2_results_PROVISIONAL/` dan `3_results_PROVISIONAL/`) masih berisi hasil dari `2_benchmark_from_report_ROUNDED.csv` (eksekusi `11:47:25`). Selain itu, pada `git status` lokal terdapat perubahan kecil belum ter-*commit* pada 4 CSV di `3_results_PROVISIONAL/` (perbedaan SHA-256 pada `3_benchmark_from_member2_PROVISIONAL.csv` serta digit terakhir *floating-point* pada `p_Value`/`Holm_p`/`Levene_p`).
-6. **Belum Tersedianya Luaran Pendukung di Repository:** Workbook Excel (`.xlsx`), grafik `.png`, serta dokumen laporan `.docx` anggota belum terunggah ke repository ini.
+5. **Konsolidasi Sumber Data (`raw_benchmark_results.csv`, `PROVISIONAL`, dan `Data_mentah/`):** Repository saat ini menyimpan tiga sumber data benchmark sekaligus: [`Anggota 1/raw_benchmark_results.csv`](Anggota%201/raw_benchmark_results.csv) (eksekusi Healthcare `14:17:42`), folder keluaran [`2_results_PROVISIONAL/`](Anggota%202/2_results_PROVISIONAL) dan [`3_results_PROVISIONAL/`](Anggota%203/3_results_PROVISIONAL) (dari tabel laporan eksekusi `11:47:25`), serta dataset referensi [`Data_mentah/hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) (konversi dari `Topik09_ML.csv`). Untuk finalisasi pengumpulan laporan, folder keluaran non-provisional (`2_results/` dan `3_results/`) sebaiknya dijalankan ulang secara konsisten dari satu sumber data final yang disepakati kelompok.
+6. **Belum Tersedianya Luaran Pendukung di Repository:** Workbook Excel (`.xlsx`), grafik `.png`, serta dokumen laporan `.docx` anggota belum terunggah ke repository ini. Selain itu, meskipun berkas `__pycache__/*.pyc` telah dibersihkan dari pelacakan Git, jejak folder `venv/` dari *commit* awal masih tercatat di riwayat Git dan disarankan untuk dihapus dari indeks pelacakan (`git rm -r --cached venv`) pada pemeliharaan repository berikutnya.
 
 ---
 
@@ -705,15 +794,15 @@ Berdasarkan integrasi seluruh tahapan *benchmarking* komputasi, analisis deskrip
 
 ## 21. Daftar Luaran Proyek (Deliverables)
 
-| Kategori Luaran | Anggota 1 | Anggota 2 | Anggota 3 |
-| :--- | :--- | :--- | :--- |
-| **Skrip Python (`.py`)** | [`preprocessing.py`](Anggota%201/preprocessing.py), [`models.py`](Anggota%201/models.py), [`benchmark.py`](Anggota%201/benchmark.py) | [`2_main.py`](Anggota%202/2_main.py), [`2_data_cleaning.py`](Anggota%202/2_data_cleaning.py), [`2_descriptive_analysis.py`](Anggota%202/2_descriptive_analysis.py), [`2_outlier_analysis.py`](Anggota%202/2_outlier_analysis.py), [`2_distribution_analysis.py`](Anggota%202/2_distribution_analysis.py), [`2_test_analysis.py`](Anggota%202/2_test_analysis.py) | [`3_main.py`](Anggota%203/3_main.py), [`3_data_validation.py`](Anggota%203/3_data_validation.py), [`3_assumption_analysis.py`](Anggota%203/3_assumption_analysis.py), [`3_paired_t_test.py`](Anggota%203/3_paired_t_test.py), [`3_sensitivity_analysis.py`](Anggota%203/3_sensitivity_analysis.py), [`3_interpretation.py`](Anggota%203/3_interpretation.py), [`3_test_analysis.py`](Anggota%203/3_test_analysis.py) |
-| **Dataset & CSV (`.csv`)** | [`Healthcare_Dataset_Sample_3000.csv`](Anggota%201/Healthcare_Dataset_Sample_3000.csv), [`raw_benchmark_results.csv`](Anggota%201/raw_benchmark_results.csv) | [`2_benchmark_from_report_ROUNDED.csv`](Anggota%202/2_benchmark_from_report_ROUNDED.csv) + 11 file CSV pada [`2_results_PROVISIONAL/`](Anggota%202/2_results_PROVISIONAL) *(rekomendasi: jalankan ulang ke `2_results/` dari `raw_benchmark_results.csv`)* | [`3_benchmark_from_member2_PROVISIONAL.csv`](Anggota%203/3_benchmark_from_member2_PROVISIONAL.csv) + 10 file CSV pada [`3_results_PROVISIONAL/`](Anggota%203/3_results_PROVISIONAL) *(rekomendasi: jalankan ulang ke `3_results/`)* |
-| **Konfigurasi Eksperimen** | [`experiment_configuration.json`](Anggota%201/experiment_configuration.json) | — | — |
-| **Dokumentasi Markdown (`.md`)** | [`experiment_protocol.md`](Anggota%201/experiment_protocol.md), [`hardware_software_specs.md`](Anggota%201/hardware_software_specs.md) | Terintegrasi pada [`README.md`](README.md) | Terintegrasi pada [`README.md`](README.md) |
-| **Excel Workbook (`.xlsx`)** | — | *Belum tersedia di repository* | *Belum tersedia di repository* |
-| **Grafik Visualisasi (`.png`)** | — | *Belum tersedia di repository* (data plot tersedia dalam CSV) | *Belum tersedia di repository* (data plot tersedia dalam CSV) |
-| **Dokumen Laporan Word (`.docx`)** | *Belum tersedia di repository* (`Laporan_Anggota_1_Statistik_Topik_09_Lengkap_Justify.docx` direferensikan di audit Anggota 2) | *Belum tersedia di repository* | *Belum tersedia di repository* |
+| Kategori Luaran | Data Mentah & Utilitas | Anggota 1 | Anggota 2 | Anggota 3 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Skrip Python (`.py`)** | [`Data_mentah/convert_csv.py`](Data_mentah/convert_csv.py) | [`preprocessing.py`](Anggota%201/preprocessing.py), [`models.py`](Anggota%201/models.py), [`benchmark.py`](Anggota%201/benchmark.py) | [`2_main.py`](Anggota%202/2_main.py), [`2_data_cleaning.py`](Anggota%202/2_data_cleaning.py), [`2_descriptive_analysis.py`](Anggota%202/2_descriptive_analysis.py), [`2_outlier_analysis.py`](Anggota%202/2_outlier_analysis.py), [`2_distribution_analysis.py`](Anggota%202/2_distribution_analysis.py), [`2_test_analysis.py`](Anggota%202/2_test_analysis.py) | [`3_main.py`](Anggota%203/3_main.py), [`3_data_validation.py`](Anggota%203/3_data_validation.py), [`3_assumption_analysis.py`](Anggota%203/3_assumption_analysis.py), [`3_paired_t_test.py`](Anggota%203/3_paired_t_test.py), [`3_sensitivity_analysis.py`](Anggota%203/3_sensitivity_analysis.py), [`3_interpretation.py`](Anggota%203/3_interpretation.py), [`3_test_analysis.py`](Anggota%203/3_test_analysis.py) |
+| **Dataset & CSV (`.csv`)** | [`Topik09_ML.csv`](Data_mentah/Topik09_ML.csv), [`hasil_data_mentah.csv`](Data_mentah/hasil_data_mentah.csv) | [`Healthcare_Dataset_Sample_3000.csv`](Anggota%201/Healthcare_Dataset_Sample_3000.csv), [`raw_benchmark_results.csv`](Anggota%201/raw_benchmark_results.csv) | [`2_benchmark_from_report_ROUNDED.csv`](Anggota%202/2_benchmark_from_report_ROUNDED.csv) + 11 file CSV pada [`2_results_PROVISIONAL/`](Anggota%202/2_results_PROVISIONAL) *(rekomendasi: jalankan ulang ke `2_results/` dari sumber final)* | [`3_benchmark_from_member2_PROVISIONAL.csv`](Anggota%203/3_benchmark_from_member2_PROVISIONAL.csv) + 10 file CSV pada [`3_results_PROVISIONAL/`](Anggota%203/3_results_PROVISIONAL) *(rekomendasi: jalankan ulang ke `3_results/`)* |
+| **Konfigurasi Eksperimen** | — | [`experiment_configuration.json`](Anggota%201/experiment_configuration.json) | — | — |
+| **Dokumentasi Markdown (`.md`)** | Terintegrasi pada [`README.md`](README.md) | [`experiment_protocol.md`](Anggota%201/experiment_protocol.md), [`hardware_software_specs.md`](Anggota%201/hardware_software_specs.md) | Terintegrasi pada [`README.md`](README.md) | Terintegrasi pada [`README.md`](README.md) |
+| **Excel Workbook (`.xlsx`)** | — | — | *Belum tersedia di repository* | *Belum tersedia di repository* |
+| **Grafik Visualisasi (`.png`)** | — | — | *Belum tersedia di repository* (data plot tersedia dalam CSV) | *Belum tersedia di repository* (data plot tersedia dalam CSV) |
+| **Dokumen Laporan Word (`.docx`)** | — | *Belum tersedia di repository* (`Laporan_Anggota_1_Statistik_Topik_09_Lengkap_Justify.docx` direferensikan di audit Anggota 2) | *Belum tersedia di repository* | *Belum tersedia di repository* |
 
 ---
 
