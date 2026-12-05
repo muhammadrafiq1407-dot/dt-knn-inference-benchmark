@@ -1,7 +1,7 @@
 import pandas as pd
 
 
-df =pd.read_csv('Topik09_ML.csv', sep=';', decimal='.', encoding='utf-8-sig')
+df =pd.read_csv('Topik09_ML.csv', sep=';', decimal=',', encoding='utf-8-sig')
 
 fold_num = df['Fold'].astype(int)
 
