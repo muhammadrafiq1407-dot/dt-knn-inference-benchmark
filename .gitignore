@@ -9,10 +9,14 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# Virtual environment
+# Virtual environment (di folder mana pun)
 .venv/
 venv/
 env/
+ENV/
+**/venv/
+**/.venv/
+pyvenv.cfg
 
 # Distribution and packaging
 build/
