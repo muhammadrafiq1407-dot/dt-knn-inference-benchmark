@@ -1,4 +1,4 @@
-"""Anggota 3 - Topik 09. python 3_main.py --input PATH --source-quality original"""
+"""Anggota 3 - Topik 09. Data benchmark dosen. Jalankan: python 3_main.py"""
 import argparse
 import importlib
 from pathlib import Path
@@ -26,7 +26,7 @@ def run(input_path,output=None,alpha=.05,repeats=3,folds=10,source_quality='unsp
             '3_difference_outliers.csv':outliers,'3_qqplot_data.csv':qq,'3_paired_t_test.csv':tests,
             '3_effect_size_ci.csv':effects,'3_sensitivity_tests.csv':sensitivity,
             '3_repeat_consistency.csv':repeat,'3_interpretation.csv':summary}
-    out=Path(output or ('3_results_PROVISIONAL' if quality.startswith('PROVISIONAL') else '3_results')).resolve()
+    out=Path(output or (Path(__file__).resolve().parent / ('3_results' if quality == 'DOSEN_BREAST_CANCER_CONVERTED' else '3_results_PROVISIONAL' if quality.startswith('PROVISIONAL') else '3_results_OTHER'))).resolve()
     if any(out/name==Path(input_path).resolve() for name in tables):
         raise ValueError('Output tidak boleh menimpa input.')
     out.mkdir(parents=True,exist_ok=True)
@@ -42,8 +42,8 @@ def run(input_path,output=None,alpha=.05,repeats=3,folds=10,source_quality='unsp
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--input',type=Path,help='CSV bersih Anggota 2 atau CSV benchmark asli')
-    p.add_argument('--output',type=Path)
+    p.add_argument('--input',type=Path,help='CSV bersih Anggota 2 (default: Anggota 2/2_results/2_cleaned_benchmark_results.csv)')
+    p.add_argument('--output',type=Path,help='Default: Anggota 3/3_results untuk data dosen')
     p.add_argument('--alpha',type=float,default=.05)
     p.add_argument('--repeats',type=int,default=3)
     p.add_argument('--folds',type=int,default=10)

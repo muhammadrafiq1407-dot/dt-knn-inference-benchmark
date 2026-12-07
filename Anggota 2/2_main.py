@@ -1,4 +1,4 @@
-"""Anggota 2 | Topik 09 | Jalankan: python 2_main.py --input raw_benchmark_results.csv"""
+"""Anggota 2 | Topik 09 | Data benchmark Breast Cancer pemberian dosen. Jalankan: python 2_main.py"""
 import argparse
 import importlib
 from pathlib import Path
@@ -15,7 +15,7 @@ def run(input_path, output_dir, repeats=3, folds=10):
     if repeats<1 or folds<2 or repeats*folds<4:
         raise ValueError('Gunakan repeats >= 1, folds >= 2, total pasangan >= 4.')
     input_path=Path(input_path).resolve()
-    rounded = input_path.name == '2_benchmark_from_report_ROUNDED.csv'
+    rounded = any(tag in str(input_path).upper() for tag in ('PROVISIONAL', 'ROUNDED', 'SEMENTARA'))
     digest=hashlib.sha256(input_path.read_bytes()).hexdigest()
     data,audit=clean.clean_benchmark(input_path,repeats,folds)
     paired=stats.paired_data(data)
@@ -24,7 +24,16 @@ def run(input_path, output_dir, repeats=3, folds=10):
     histogram,qq,box=dist.distribution_tables(paired,summary)
     audit.loc[audit.Check.eq('source'),'Value']=input_path.name
     audit.loc[len(audit)]=['source_sha256',digest]
-    audit.loc[len(audit)]=['source_quality','PROVISIONAL_ROUNDED_REPORT' if rounded else 'USER_SUPPLIED_CSV_NOT_INDEPENDENTLY_VERIFIED']
+    official = Path(__file__).resolve().parent.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+    is_official = official.is_file() and digest == hashlib.sha256(official.read_bytes()).hexdigest()
+    quality = ('PROVISIONAL_ROUNDED_REPORT' if rounded else
+               'DOSEN_BREAST_CANCER_CONVERTED' if is_official else
+               'USER_SUPPLIED_CSV_NOT_INDEPENDENTLY_VERIFIED')
+    audit.loc[len(audit)]=['source_quality', quality]
+    if is_official and not rounded:
+        audit.loc[len(audit)]=['source_note','Data benchmark dosen dari Data_mentah/hasil_data_mentah.csv; bukan hasil benchmark mandiri.']
+        audit.loc[len(audit)]=['repeat_mapping','Repeat/Fold dipetakan dari nomor 1–30; diasumsikan urutan 3 x 10 fold.']
+    audit.loc[len(audit)]=['ci_note','CI t 95% nominal; independensi antar-fold tidak terjamin.']
     if rounded:
         audit.loc[len(audit)]=['source_document','Laporan_Anggota_1_Statistik_Topik_09_Lengkap_Justify.docx']
         audit.loc[len(audit)]=['source_precision','Latency: 4 decimal places; accuracy: 2 decimal places']
@@ -51,33 +60,30 @@ def run(input_path, output_dir, repeats=3, folds=10):
         table.to_csv(output_dir/name,index=False,encoding='utf-8',na_rep='')
     print(f'Validasi berhasil: {len(data)} pasangan, {len(flagged)} penandaan outlier lintas metrik.')
     print('Outlier tetap dipertahankan. Ringkasan statistik:')
-    print(summary[['Metric','N','Mean','Median','Sample_SD','IQR','Outlier_Count']].to_string(index=False))
+    print(summary[['Metric','N','Mean','Median','Sample_SD','IQR','Outlier_Count','CI_95_Lower','CI_95_Upper']].to_string(index=False))
     print(f'{len(tables)} CSV disimpan di {output_dir}')
     return tables
 
 
 def locate_input():
-    for root in (Path.cwd(),Path(__file__).resolve().parent,Path(__file__).resolve().parent.parent):
-        for relative in ('raw_benchmark_results.csv','2_raw_benchmark_results.csv','data/raw/raw_benchmark_results.csv'):
-            candidate=root/relative
-            if candidate.is_file():
-                return candidate
-    fallback=Path(__file__).resolve().parent/'2_benchmark_from_report_ROUNDED.csv'
-    if fallback.is_file():
-        return fallback
-    raise FileNotFoundError('raw_benchmark_results.csv tidak ditemukan. Gunakan --input PATH.')
+    source = Path(__file__).resolve().parent.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+    if source.is_file():
+        return source
+    raise FileNotFoundError('Data terbaru tidak ditemukan: Data_mentah/hasil_data_mentah.csv')
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input',type=Path,help='CSV asli hasil benchmark Anggota 1')
-    parser.add_argument('--output',type=Path,default=None,help='Folder hasil CSV (default: 2_results atau 2_results_PROVISIONAL)')
+    parser.add_argument('--input',type=Path,help='CSV data dosen yang telah dikonversi (default: Data_mentah/hasil_data_mentah.csv)')
+    parser.add_argument('--output',type=Path,default=None,help='Folder hasil CSV (default: Anggota 2/2_results untuk data dosen)')
     parser.add_argument('--repeats',type=int,default=3)
     parser.add_argument('--folds',type=int,default=10)
     args=parser.parse_args()
     try:
         source=args.input or locate_input()
-        output=args.output or Path('2_results_PROVISIONAL' if source.name == '2_benchmark_from_report_ROUNDED.csv' else '2_results')
+        official = locate_input() if args.input is None else Path(__file__).resolve().parent.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+        is_official = official.is_file() and hashlib.sha256(source.read_bytes()).hexdigest() == hashlib.sha256(official.read_bytes()).hexdigest()
+        output = args.output or (Path(__file__).resolve().parent / ('2_results' if is_official else '2_results_OTHER'))
         run(source,output,args.repeats,args.folds)
     except (ValueError,OSError) as exc:
         print(f'ERROR: {exc}',file=sys.stderr)

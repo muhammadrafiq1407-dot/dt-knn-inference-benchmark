@@ -1,0 +1,16 @@
+Source_Quality,Check,Value
+DOSEN_BREAST_CANCER_CONVERTED,input_file,2_cleaned_benchmark_results.csv
+DOSEN_BREAST_CANCER_CONVERTED,sha256,19df9fbac9e8c3ddd0e44ba0f4c9c722143507057e4bc00b21e1d6d6f6003c51
+DOSEN_BREAST_CANCER_CONVERTED,source_quality,DOSEN_BREAST_CANCER_CONVERTED
+DOSEN_BREAST_CANCER_CONVERTED,n_pairs,30
+DOSEN_BREAST_CANCER_CONVERTED,repeats,3
+DOSEN_BREAST_CANCER_CONVERTED,folds,10
+DOSEN_BREAST_CANCER_CONVERTED,missing_cells,0
+DOSEN_BREAST_CANCER_CONVERTED,duplicate_pairs,0
+DOSEN_BREAST_CANCER_CONVERTED,deleted_rows,0
+DOSEN_BREAST_CANCER_CONVERTED,pairing,Run_ID + Repeat + Fold
+DOSEN_BREAST_CANCER_CONVERTED,source_note,Data bersih cocok dengan CSV konversi dosen di repository; bukan benchmark mandiri.
+DOSEN_BREAST_CANCER_CONVERTED,repeat_mapping,Repeat/Fold dipetakan dari nomor 1–30; diasumsikan urutan 3 x 10 fold.
+DOSEN_BREAST_CANCER_CONVERTED,alpha,0.05
+DOSEN_BREAST_CANCER_CONVERTED,difference_direction,KNN - DT; ms and percentage points
+DOSEN_BREAST_CANCER_CONVERTED,independence,not established; all inferential outputs nominal or sensitivity

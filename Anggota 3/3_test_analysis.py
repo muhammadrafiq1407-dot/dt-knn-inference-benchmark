@@ -51,6 +51,26 @@ class TestAnalysis(unittest.TestCase):
         if v.FALLBACK.exists():
             _,_,quality=v.load(v.FALLBACK);self.assertTrue(quality.startswith('PROVISIONAL'))
             with self.assertRaises(ValueError):v.load(v.FALLBACK,declared='original')
+    def test_teacher_source(self):
+        source = v.ROOT.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+        if not source.is_file():
+            self.skipTest('CSV dosen tidak tersedia pada salinan test')
+        data, _, quality = v.load(source)
+        self.assertEqual(quality, 'DOSEN_BREAST_CANCER_CONVERTED')
+        self.assertTrue(v.matches_teacher_data(data))
+        data.loc[0, 'DT_Inference_ms'] += 1
+        self.assertFalse(v.matches_teacher_data(data))
+    def test_normality_interpretation(self):
+        source = v.ROOT.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+        if not source.is_file():
+            self.skipTest('CSV dosen tidak tersedia pada salinan test')
+        tables = m.run(source, Path(self.tmp.name)/'teacher_results')
+        ass = tables['3_assumption_tests.csv'].set_index('Metric')
+        summary = tables['3_interpretation.csv'].set_index('Metric')
+        self.assertNotIn('batch', summary.loc['Inference','Practical_Interpretation'])
+        if ass.loc['Accuracy','Shapiro_p'] < .05:
+            self.assertIn('menolak normalitas', summary.loc['Accuracy','Normality_Interpretation'])
+        self.assertIn('Wilcoxon_Decision', summary.columns)
     def test_pipeline(self):
         self.load();out=Path(self.tmp.name)/'results';tables=m.run(self.path,out)
         self.assertEqual(len(tables),10);self.assertEqual(len(list(out.glob('3_*.csv'))),10)

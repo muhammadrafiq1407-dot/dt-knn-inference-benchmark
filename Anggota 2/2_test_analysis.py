@@ -7,6 +7,7 @@ import contextlib
 import io
 import pandas as pd
 import numpy as np
+from scipy import stats as scipy_stats
 
 main=importlib.import_module('2_main')
 clean=importlib.import_module('2_data_cleaning')
@@ -64,6 +65,21 @@ class TestAnalysis(unittest.TestCase):
         p=stats.paired_data(self.df)
         self.assertAlmostEqual(p.iloc[0][stats.DIFFS[0]],7)
         self.assertAlmostEqual(p.iloc[0][stats.DIFFS[1]],2)
+    def test_ci_95(self):
+        x = self.df.DT_Inference_ms
+        r = stats.describe_series(x, 'DT_Inference_ms')
+        se = scipy_stats.sem(x)
+        lo, hi = scipy_stats.t.interval(.95, len(x)-1, loc=x.mean(), scale=se)
+        self.assertAlmostEqual(r['Standard_Error'], se)
+        self.assertAlmostEqual(r['CI_95_Lower'], lo)
+        self.assertAlmostEqual(r['CI_95_Upper'], hi)
+    def test_default_input(self):
+        source = Path(__file__).resolve().parent.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+        if source.is_file():
+            self.assertEqual(main.locate_input(), source)
+        else:
+            with self.assertRaises(FileNotFoundError):
+                main.locate_input()
     def test_invalid_accuracy(self):
         self.df.loc[0,'DT_Accuracy_pct']=101
         self.df.to_csv(self.path,index=False)
