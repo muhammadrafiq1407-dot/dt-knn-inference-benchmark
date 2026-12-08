@@ -1,0 +1,16 @@
+Source_Quality,Check,Value
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,input_file,2_cleaned_benchmark_results.csv
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,sha256,189ef35fad40b275e853ec2a3a7e68b5fec5e95c0be35f1beb16ca2ac4aecf2c
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,source_quality,HEALTHCARE_GLOBAL_RAW_BENCHMARK
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,n_pairs,30
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,repeats,3
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,folds,10
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,missing_cells,0
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,duplicate_pairs,0
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,deleted_rows,0
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,pairing,Run_ID + Repeat + Fold
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,source_note,"CSV benchmark asli Anggota 1 di repository; hasil eksperimen mandiri Healthcare, bukan tabel laporan yang dibulatkan."
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,repeat_mapping,Repeat/Fold tercatat langsung dalam CSV benchmark anggota 1.
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,alpha,0.05
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,difference_direction,KNN - DT; ms and percentage points
+HEALTHCARE_GLOBAL_RAW_BENCHMARK,independence,not established; all inferential outputs nominal or sensitivity

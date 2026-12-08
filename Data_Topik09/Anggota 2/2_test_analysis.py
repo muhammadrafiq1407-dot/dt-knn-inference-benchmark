@@ -74,7 +74,7 @@ class TestAnalysis(unittest.TestCase):
         self.assertAlmostEqual(r['CI_95_Lower'], lo)
         self.assertAlmostEqual(r['CI_95_Upper'], hi)
     def test_default_input(self):
-        source = Path(__file__).resolve().parent.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+        source = main.SOURCE
         if source.is_file():
             self.assertEqual(main.locate_input(), source)
         else:
@@ -85,6 +85,17 @@ class TestAnalysis(unittest.TestCase):
         self.df.to_csv(self.path,index=False)
         with self.assertRaisesRegex(ValueError,'di luar'):
             clean.clean_benchmark(self.path)
+
+    def test_wrong_source_cannot_overwrite_main_results(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, 'Output utama'):
+                main.run(self.path, Path(main.__file__).resolve().parent / '2_results', plain=True)
+
+    def test_plain_dashboard(self):
+        with contextlib.redirect_stdout(io.StringIO()) as captured:
+            main.run(self.path, self.root/'plain_results', plain=True)
+        self.assertIn('SELESAI', captured.getvalue())
+        self.assertNotIn('\033[', captured.getvalue())
 
 if __name__=='__main__':
     unittest.main(verbosity=2)

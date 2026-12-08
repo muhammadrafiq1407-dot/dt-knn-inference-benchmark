@@ -9,7 +9,7 @@ DOSEN_BREAST_CANCER_CONVERTED,missing_cells,0
 DOSEN_BREAST_CANCER_CONVERTED,duplicate_pairs,0
 DOSEN_BREAST_CANCER_CONVERTED,deleted_rows,0
 DOSEN_BREAST_CANCER_CONVERTED,pairing,Run_ID + Repeat + Fold
-DOSEN_BREAST_CANCER_CONVERTED,source_note,Data bersih cocok dengan CSV konversi dosen di repository; bukan benchmark mandiri.
+DOSEN_BREAST_CANCER_CONVERTED,source_note,Data benchmark dosen dari Data_mentah/hasil_data_mentah.csv; bukan hasil benchmark mandiri.
 DOSEN_BREAST_CANCER_CONVERTED,repeat_mapping,Repeat/Fold dipetakan dari nomor 1–30; diasumsikan urutan 3 x 10 fold.
 DOSEN_BREAST_CANCER_CONVERTED,alpha,0.05
 DOSEN_BREAST_CANCER_CONVERTED,difference_direction,KNN - DT; ms and percentage points

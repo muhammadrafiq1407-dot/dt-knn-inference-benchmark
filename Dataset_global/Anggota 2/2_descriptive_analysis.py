@@ -1,6 +1,7 @@
 """Statistik deskriptif: simpangan baku/varians sampel, kuartil inklusif."""
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 METRICS = ['DT_Inference_ms', 'KNN_Inference_ms', 'DT_Accuracy_pct', 'KNN_Accuracy_pct']
 DIFFS = ['Inference_Diff_KNN_minus_DT_ms', 'Accuracy_Diff_KNN_minus_DT_pp']
@@ -20,6 +21,11 @@ def describe_series(s, name):
     iqr = q3-q1
     low, high = q1-1.5*iqr, q3+1.5*iqr
     mean, sd = s.mean(), s.std(ddof=1)
+    # CI t 95% nominal untuk mean; tidak mengoreksi dependensi repeated CV.
+    se = sd / np.sqrt(n) if n > 1 else np.nan
+    t_critical = stats.t.ppf(0.975, df=n-1) if n > 1 else np.nan
+    ci_lower = mean - t_critical * se
+    ci_upper = mean + t_critical * se
     # CV hanya untuk skala rasio positif; tidak untuk selisih bertanda.
     cv = 100*sd/mean if name in METRICS and mean > 0 else np.nan
     return {'Metric': name, 'N': n, 'Sum': s.sum(), 'Mean': mean, 'Median': s.median(),
@@ -28,7 +34,8 @@ def describe_series(s, name):
             'IQR': iqr, 'Lower_Fence': low, 'Upper_Fence': high,
             'Outlier_Count': int(((s<low)|(s>high)).sum()), 'CV_pct': cv,
             'Skewness': s.skew() if s.nunique()>1 else np.nan,
-            'Excess_Kurtosis': s.kurt() if s.nunique()>1 else np.nan}
+            'Excess_Kurtosis': s.kurt() if s.nunique()>1 else np.nan,
+            'Standard_Error': se, 'CI_95_Lower': ci_lower, 'CI_95_Upper': ci_upper}
 
 
 def descriptive(df):

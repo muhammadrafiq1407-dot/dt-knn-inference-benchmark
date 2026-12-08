@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+SOURCE_QUALITY = 'DOSEN_BREAST_CANCER_CONVERTED'
 FALLBACK = ROOT / '3_benchmark_from_member2_PROVISIONAL.csv'
 IDS = ['Run_ID', 'Repeat', 'Fold']
 METRICS = {'Inference': ('DT_Inference_ms', 'KNN_Inference_ms', 'ms'),
@@ -16,17 +18,17 @@ def locate_input():
     source = ROOT.parent / 'Anggota 2' / '2_results' / '2_cleaned_benchmark_results.csv'
     if not source.is_file():
         raise FileNotFoundError('Data bersih anggota 2 tidak ditemukan. Jalankan 2_main.py terlebih dahulu.')
-    if not matches_teacher_data(pd.read_csv(source)):
-        raise ValueError('Data bersih anggota 2 tidak sesuai data dosen terbaru. Jalankan ulang 2_main.py.')
+    if not matches_variant_data(pd.read_csv(source, float_precision="round_trip")):
+        raise ValueError('Data bersih anggota 2 tidak sesuai sumber varian ini. Jalankan ulang 2_main.py.')
     return source
 
 
-def matches_teacher_data(data):
-    """Bandingkan nilai dan identitas pasangan dengan CSV konversi dosen di repository."""
-    source = ROOT.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+def matches_variant_data(data):
+    """Bandingkan nilai dan identitas pasangan dengan CSV sumber varian ini di repository."""
+    source = SOURCE
     if not source.is_file():
         return False
-    ref = pd.read_csv(source)
+    ref = pd.read_csv(source, float_precision="round_trip")
     if not set(COLS).issubset(data.columns) or not set(COLS).issubset(ref.columns):
         return False
     left = data[COLS].sort_values('Run_ID').to_numpy(float)
@@ -71,15 +73,15 @@ def load(path, repeats=3, folds=10, declared='unspecified'):
         same = data.shape == ref.shape and np.array_equal(data.to_numpy(float), ref[COLS].to_numpy(float))
     provisional = same or any(x in str(path).upper() for x in ('PROVISIONAL','ROUNDED','SEMENTARA')) or declared == 'rounded'
     quality = ('PROVISIONAL_ROUNDED_MEMBER2' if provisional else
-               'DOSEN_BREAST_CANCER_CONVERTED' if matches_teacher_data(data) else
+               SOURCE_QUALITY if matches_variant_data(data) else
                'USER_DECLARED_ORIGINAL_NOT_INDEPENDENTLY_VERIFIED' if declared == 'original' else
                'USER_SUPPLIED_UNVERIFIED')
     if provisional and declared == 'original':
         raise ValueError('Input teridentifikasi sementara; tidak boleh diberi label original.')
     audit = pd.DataFrame({'Check':['input_file','sha256','source_quality','n_pairs','repeats','folds','missing_cells','duplicate_pairs','deleted_rows','pairing','source_note'],
                           'Value':[path.name,hashlib.sha256(path.read_bytes()).hexdigest(),quality,len(data),repeats,folds,0,0,0,'Run_ID + Repeat + Fold',
-                                   'Latensi 4 desimal, akurasi 2 desimal dari tabel laporan anggota 1 via anggota 2; bukan CSV asli.' if provisional else 'Data bersih cocok dengan CSV konversi dosen di repository; bukan benchmark mandiri.' if quality == 'DOSEN_BREAST_CANCER_CONVERTED' else 'Asal CSV dinyatakan pengguna; tidak diverifikasi independen.']})
-    if quality == 'DOSEN_BREAST_CANCER_CONVERTED':
+                                   'Latensi 4 desimal, akurasi 2 desimal dari tabel laporan anggota 1 via anggota 2; bukan CSV asli.' if provisional else 'Data benchmark dosen dari Data_mentah/hasil_data_mentah.csv; bukan hasil benchmark mandiri.' if quality == SOURCE_QUALITY else 'Asal CSV dinyatakan pengguna; tidak diverifikasi independen.']})
+    if quality == SOURCE_QUALITY:
         audit.loc[len(audit)] = ['repeat_mapping','Repeat/Fold dipetakan dari nomor 1–30; diasumsikan urutan 3 x 10 fold.']
     for metric,(dt,knn,unit) in METRICS.items():
         data[f'{metric}_Diff_KNN_minus_DT_'+('ms' if unit=='ms' else 'pp')] = data[knn]-data[dt]

@@ -3,6 +3,8 @@ import importlib
 import tempfile
 from pathlib import Path
 import unittest
+import contextlib
+import io
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -51,19 +53,19 @@ class TestAnalysis(unittest.TestCase):
         if v.FALLBACK.exists():
             _,_,quality=v.load(v.FALLBACK);self.assertTrue(quality.startswith('PROVISIONAL'))
             with self.assertRaises(ValueError):v.load(v.FALLBACK,declared='original')
-    def test_teacher_source(self):
-        source = v.ROOT.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+    def test_variant_source(self):
+        source = v.SOURCE
         if not source.is_file():
-            self.skipTest('CSV dosen tidak tersedia pada salinan test')
+            self.skipTest('CSV sumber tidak tersedia pada salinan test')
         data, _, quality = v.load(source)
-        self.assertEqual(quality, 'DOSEN_BREAST_CANCER_CONVERTED')
-        self.assertTrue(v.matches_teacher_data(data))
+        self.assertEqual(quality, v.SOURCE_QUALITY)
+        self.assertTrue(v.matches_variant_data(data))
         data.loc[0, 'DT_Inference_ms'] += 1
-        self.assertFalse(v.matches_teacher_data(data))
+        self.assertFalse(v.matches_variant_data(data))
     def test_normality_interpretation(self):
-        source = v.ROOT.parent / 'Data_mentah' / 'hasil_data_mentah.csv'
+        source = v.SOURCE
         if not source.is_file():
-            self.skipTest('CSV dosen tidak tersedia pada salinan test')
+            self.skipTest('CSV sumber tidak tersedia pada salinan test')
         tables = m.run(source, Path(self.tmp.name)/'teacher_results')
         ass = tables['3_assumption_tests.csv'].set_index('Metric')
         summary = tables['3_interpretation.csv'].set_index('Metric')
@@ -76,5 +78,24 @@ class TestAnalysis(unittest.TestCase):
         self.assertEqual(len(tables),10);self.assertEqual(len(list(out.glob('3_*.csv'))),10)
         self.assertEqual(len(tables['3_paired_input.csv']),30)
         self.assertEqual(set(pd.read_csv(out/'3_paired_t_test.csv').Verification),{'PASS'})
+
+    def test_wrong_source_cannot_overwrite_main_results(self):
+        self.load()
+        with contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, 'Output utama'):
+                m.run(self.path, v.ROOT/'3_results', plain=True)
+
+    def test_default_rejects_stale_cleaned_data(self):
+        from unittest.mock import patch
+        root = Path(self.tmp.name)
+        mock_root = root/'Anggota 3'
+        target = root/'Anggota 2'/'2_results'/'2_cleaned_benchmark_results.csv'
+        target.parent.mkdir(parents=True)
+        self.df.to_csv(target,index=False)
+        if not v.SOURCE.exists():
+            self.skipTest('CSV sumber tidak tersedia')
+        with patch.object(v,'ROOT',mock_root):
+            with self.assertRaisesRegex(ValueError, 'tidak sesuai'):
+                v.locate_input()
 
 if __name__=='__main__':unittest.main(verbosity=2)
