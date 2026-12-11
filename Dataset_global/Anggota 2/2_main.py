@@ -220,14 +220,29 @@ def main():
     parser.add_argument('--repeats',type=int,default=3)
     parser.add_argument('--folds',type=int,default=10)
     parser.add_argument('--plain',action='store_true',help='Tampilan sederhana tanpa warna dan emoji')
+    parser.add_argument('--menu',action='store_true',help='Paksa menu interaktif')
+    parser.add_argument('--all-graphs',action='store_true',help='Analisis dan ekspor 10 PNG tanpa membuka jendela')
+    parser.add_argument('--no-menu',action='store_true',help='Jalankan analisis CSV saja seperti versi awal')
     args=parser.parse_args()
     try:
         source=args.input or locate_input()
         official = SOURCE
         is_official = official.is_file() and hashlib.sha256(source.read_bytes()).hexdigest() == hashlib.sha256(official.read_bytes()).hexdigest()
         output = args.output or (Path(__file__).resolve().parent / ('2_results' if is_official else '2_results_OTHER'))
-        run(source,output,args.repeats,args.folds,plain=args.plain)
-    except (ValueError,OSError) as exc:
+        def analyze():
+            tables=run(source,output,args.repeats,args.folds,plain=args.plain)
+            quality=tables['2_data_validation.csv'].set_index('Check').loc['source_quality','Value']
+            caption=DATASET if quality==SOURCE_QUALITY else f'Sumber alternatif | {quality}'
+            return tables,output,caption
+        interactive=args.menu or (not args.no_menu and not args.all_graphs and len(sys.argv)==1 and sys.stdin.isatty())
+        if args.all_graphs or interactive:
+            visual=importlib.import_module('2_visualization')
+            if args.all_graphs:
+                tables,folder,caption=analyze(); visual.render(tables,caption,folder,0)
+            else:
+                visual.menu(analyze,DATASET,source,output,Dashboard(args.plain))
+        else: analyze()
+    except (ValueError,OSError,ImportError,RuntimeError) as exc:
         print(f'ERROR: {exc}',file=sys.stderr)
         return 1
     return 0

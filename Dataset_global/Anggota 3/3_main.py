@@ -191,10 +191,27 @@ def main():
     p.add_argument('--folds',type=int,default=10)
     p.add_argument('--source-quality',choices=['unspecified','original','rounded'],default='unspecified',help='original hanya jika CSV berasal dari benchmark asli, bukan transkripsi')
     p.add_argument('--plain',action='store_true',help='Tampilan sederhana tanpa warna dan emoji')
+    p.add_argument('--menu',action='store_true',help='Paksa menu interaktif')
+    p.add_argument('--all-graphs',action='store_true',help='Analisis dan ekspor 10 PNG tanpa membuka jendela')
+    p.add_argument('--no-menu',action='store_true',help='Jalankan analisis CSV saja seperti versi awal')
     args=p.parse_args()
     try:
-        run(args.input or v.locate_input(),args.output,args.alpha,args.repeats,args.folds,args.source_quality,plain=args.plain)
-    except (ValueError,OSError,ArithmeticError) as e:
+        source=args.input or v.locate_input()
+        def analyze():
+            tables=run(source,args.output,args.alpha,args.repeats,args.folds,args.source_quality,plain=args.plain)
+            quality=tables['3_data_validation.csv'].set_index('Check').loc['source_quality','Value']
+            folder=args.output or Path(__file__).resolve().parent / ('3_results' if quality==v.SOURCE_QUALITY else '3_results_PROVISIONAL' if quality.startswith('PROVISIONAL') else '3_results_OTHER')
+            caption=DATASET if quality==v.SOURCE_QUALITY else f'Sumber alternatif | {quality}'
+            return tables,folder,caption
+        interactive=args.menu or (not args.no_menu and not args.all_graphs and len(sys.argv)==1 and sys.stdin.isatty())
+        if args.all_graphs or interactive:
+            visual=importlib.import_module('3_visualization')
+            if args.all_graphs:
+                tables,folder,caption=analyze(); visual.render(tables,caption,folder,0)
+            else:
+                visual.menu(analyze,DATASET,source,args.output,Dashboard(args.plain))
+        else: analyze()
+    except (ValueError,OSError,ArithmeticError,ImportError,RuntimeError) as e:
         print(f'ERROR: {e}',file=sys.stderr);return 1
     return 0
 
